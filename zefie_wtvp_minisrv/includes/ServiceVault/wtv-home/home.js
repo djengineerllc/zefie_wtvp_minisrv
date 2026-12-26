@@ -1,13 +1,13 @@
-var minisrv_service_file = true;
+const minisrv_service_file = true;
 
 headers =`200 OK
 Connection: Keep-Alive
 wtv-expire-all: wtv-home:/splash
 Content-type: text/html`
 
-var cryptstatus = (wtv_encrypted ? "Encrypted" : "Not Encrypted")
-var comp_type = wtvmime.shouldWeCompress(socket.ssid,'text/html');
-var compstatus = "uncompressed";
+const cryptstatus = (socket.secure ? "Encrypted" : "Not Encrypted")
+const comp_type = wtvmime.shouldWeCompress(socket.ssid,'text/html');
+let compstatus = "uncompressed";
 switch (comp_type) {
 	case 1:
 		compstatus = "wtv-lzpf";
@@ -17,11 +17,10 @@ switch (comp_type) {
 		break;
 }
 
-var wtv_system_sysconfig = session_data.get("wtv-system-sysconfig");
-var wtv_client_bootrom_version = session_data.get("wtv-client-bootrom-version");
-var wtv_system_chipversion_str = session_data.get("wtv-system-chipversion");
-
-var notImplementedAlert = new clientShowAlert({
+const wtv_system_sysconfig = session_data.get("wtv-system-sysconfig");
+const wtv_client_bootrom_version = session_data.get("wtv-client-bootrom-version");
+const wtv_system_chipversion_str = session_data.get("wtv-system-chipversion");
+const notImplementedAlert = new clientShowAlert({
 	'image': minisrv_config.config.service_logo,
 	'message': "This feature is not available.",
 	'buttonlabel1': "Okay",
@@ -29,15 +28,7 @@ var notImplementedAlert = new clientShowAlert({
 	'noback': true,
 }).getURL();
 
-var notAdminAlert = new clientShowAlert({
-	'image': minisrv_config.config.service_logo,
-	'message': "Sorry, you are not configured as an admin on this server.<br><br>If you are the server operator, please<br> see <strong>user_config.example.json</strong><br> for an example on how to configure yourself as an administrator.",
-	'buttonlabel1': "Ugh, fine.",
-	'buttonaction1': "client:donothing",
-	'noback': true,
-}).getURL();
-
-var ownMinisrv = new clientShowAlert({
+const ownMinisrv = new clientShowAlert({
 	'image': minisrv_config.config.service_logo,
 	'message': "To run your own minisrv, please visit the following link on your PC:<br><br><strong>https://zef.pw/minisrv</strong>",
 	'buttonlabel1': "Okay",
@@ -45,7 +36,7 @@ var ownMinisrv = new clientShowAlert({
 	'noback': true,
 }).getURL();
 
-var supportZefieAlert = new clientShowAlert({
+const supportZefieAlert = new clientShowAlert({
 	'image': minisrv_config.config.service_logo,
 	'message': "If you would like to support zefie or minisrv, please visit the following link on your PC:<br><br><font size=-1><strong>https://zef.pw/helpminisrv</strong></font>",
 	'buttonlabel1': "Okay",
@@ -53,8 +44,45 @@ var supportZefieAlert = new clientShowAlert({
 	'noback': true,
 }).getURL();
 
-data =`\0<html>
+
+if (ssid_sessions[socket.ssid].get("wtv-used-8675309") || ssid_sessions[socket.ssid].get("wtv-need-upgrade")) {
+data =`<html>
 <head>
+<title>MiniBrowser Home</title>
+<body text=cbcbcb bgcolor=4c5a67 vlink=dddddd link=dddddd hspace=0 vspace=0 fontsize=medium>
+<table cellspacing=0 cellpadding=0>
+<tr><td>
+<td width=100% height=80 valign=top align=left novtilebg>
+<spacer type=block width=11 height=11><br>
+<spacer type=block width=10 height=1>
+<img src=file://ROM/Cache/WebTVLogoJewel.gif width=90 height=69>
+<td width=100% height=80 valign=top novtilebg><td abswidth=460 height=54 valign=top align=right novtilebg><spacer height=32 type=block><b><shadow><blackface><font color=cbcbcb>MiniBrowser Home &nbsp; </font></blackface></shadow></b>
+</td></tr></table>
+<table>
+<tr align=top>
+<td width=10 height=10>
+<td valign=top width=100%>
+<tr>
+<td>
+</table>
+
+<table>
+<tr><td>
+<ul>
+<li><a href="wtv-tricks:/tricks">WTV Tricks</a></li>
+<li><a href="wtv-flashrom:/big-willie">Big Willie</a> (Custom ROMs)</li>
+<li><a href="wtv-flashrom:/willie">Ultra Willie</a> (Stock ROMs)</li>
+<li><a href="wtv-head-waiter:/no-mini">Get me outta here!</a> (Unset MiniBrowser Flags)</li>
+</ul>
+<br>
+
+<form name="urlaccess">
+&nbsp;<input type="text" name="visitsite" value="wtv-" border="1" bgcolor="#BBAEC8" text="#423852" cursor="#423852" align="center" width="314" executeurl autoactivate>
+<input type="submit" value="Go" width=20>
+</form>
+`
+} else {
+data = `<html><head>
 <display hspace=0 vspace=0 fontsize=small noscroll showwhencomplete>
 <title>
 Home for ${session_data.getSessionData("subscriber_username") || "minisrv"} 
@@ -233,6 +261,7 @@ data += `
 <td absheight="6">
 <tr>
 <td valign="top" colspan=4 absheight=80 >
+&#149;&nbsp; Added Protoweb Support (<a href="proto://www.webtv.net/">Try it!</a>)<br>
 &#149;&nbsp; Added a <a href="wtv-tricks:/charmap">WebTV Character Map</a><br>
 &#149;&nbsp; Redesigned homepage based on MattMan69's HackTV<br>
 &#149;&nbsp; Added a new minisrv logo<br>
@@ -263,7 +292,7 @@ data += `
 <td absheight="3">
 <tr>
 <td abswidth="6">
-<td href="${(wtvshared.isAdmin(session_data)) ? "wtv-admin:/admin" : notAdminAlert}" height="21" valign="middle" bgcolor="#BBAEC8"><font color="#454C73">&#128;&nbsp;</font><font color="#000000">WTV Admin</font>
+<td href="wtv-author:/documents" height="21" valign="middle" bgcolor="#BBAEC8"><font color="#454C73">&#128;&nbsp;</font><font color="#000000">Pagebuilder</font>
 <td abswidth="6">
 <tr>
 <td absheight="3">
@@ -312,4 +341,5 @@ data += `
 </table>
 </table>
 `
+}
 data += "</body>\n</html>";
