@@ -176,7 +176,8 @@ ${panel("More Stuff", [
 	["Switch server", "wtv-tricks:/cSetup"],
 	["Run a server", ownMinisrv],
 	["Archives", "http://archive.midnightchannel.net/zefie/media/"],
-	["Help zefie", supportZefieAlert]
+	["Help zefie", supportZefieAlert],
+	["Change theme", "wtv-setup:/theme"]
 ])}<td abswidth=6>
 </table>
 `
